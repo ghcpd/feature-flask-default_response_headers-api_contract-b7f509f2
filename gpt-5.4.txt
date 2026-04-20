@@ -1,0 +1,1944 @@
+# 🤖 Copilot CLI Session
+
+> [!NOTE]
+> - **Session ID:** `56daf5c4-f75b-4bad-be4c-a2a22af4c312`  
+> - **Started:** 4/20/2026, 7:02:10 AM  
+> - **Duration:** 1m 30s  
+> - **Exported:** 4/20/2026, 7:03:41 AM  
+
+---
+
+<sub>⏱️ 1s</sub>
+
+### 👤 User
+
+Read the file /tmp/prompt_62bf0010.txt for your full task instructions. Follow them precisely.
+
+---
+
+<sub>⏱️ 10s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/prompt_62bf0010.txt.**
+
+/tmp/prompt_62bf0010.txt
+
+<details>
+<summary>49 lines</summary>
+
+````
+1. You are an expert software engineer working in a repository to fix a reported issue.
+2. 
+3. Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+4. 
+5. ## Repository
+6. - Repo: pallets/flask
+7. - Local repo: /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo  (read & edit files here)
+8. - Docker container: bugbash-70b884b5  (test here, repo mounted at /repo)
+9. 
+10. ## Problem Statement
+11. After upgrading to the latest Flask dev version (3.2.0.dev), I'm seeing `Vary: Cookie` appearing on every single response from my application, even on endpoints that never touch the session at all.
+12. 
+13. I have a simple health check endpoint that just returns an empty 200 response — no session access, no cookies, nothing. Before the upgrade, the response headers were clean. Now every response includes `Vary: Cookie`, which is causing problems with our CDN caching layer. Our CDN sees the Vary header and refuses to cache anything, which has tanked our cache hit rate.
+14. 
+15. I've double-checked my code and I'm definitely not accessing `flask.session` in those routes. I even created a minimal test app with a single route that just returns an empty string, and the `Vary: Cookie` header still shows up.
+16. 
+17. I thought maybe it was something with our session configuration or maybe a new extension we installed, but I stripped everything down to bare Flask and it still happens. We're using the default cookie-based sessions with a secret key set.
+18. 
+19. My guess is maybe something changed in how Flask handles cookies or caching headers internally? Or maybe there's a new default middleware that's adding the header? I noticed there might be some new configuration options in this version — could one of them be affecting session behavior?
+20. 
+21. This is a pretty serious issue for us since our production CDN configuration relies on responses without `Vary: Cookie` being cacheable. We had to roll back to the previous version.
+22. 
+23. ## Setup (if needed)
+24. ```bash
+25. docker exec bugbash-70b884b5 bash -c "cd /repo && pip install -e '.[async]'"
+26. ```
+27. 
+28. ## Testing
+29. Files are bind-mounted — edits in /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo are immediately visible
+30. in the container. No sync step is needed.
+31. ```bash
+32. docker exec bugbash-70b884b5 bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_session_accessed tests/test_basic.py::test_session_vary_cookie -xvs"
+33. ```
+34. 
+35. ## Workflow
+36. 1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo.
+37.    Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+38. 2. **Root Cause**: Analyze the problem statement to identify the root cause.
+39. 3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo.
+40. 4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+41.    docker exec bugbash-70b884b5 bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_session_accessed tests/test_basic.py::test_session_vary_cookie -xvs"
+42. 5. **Iterate** until all tests pass.
+43. 6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo && git diff` to output the final patch.
+44. 
+45. IMPORTANT:
+46. - Only modify files necessary to fix the bug.
+47. - Do NOT refactor or change unrelated code.
+48. - Ensure ALL existing tests still pass.
+49.
+````
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### 💬 Copilot
+
+I’ve got the issue brief. I’m tracing where `Vary: Cookie` is being added in core request/session handling before touching anything.
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Vary|vary|session",
+  "path": "/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+<details>
+<summary>6 lines</summary>
+
+```
+Output too large to read at once (31.3 KB). Saved to: /tmp/copilot-tool-output-1776668547476-yl5fpg.txt
+Consider using tools like grep (for searching), head/tail (for viewing start/end), view with view_range (for specific sections), or jq (for JSON) to examine portions of the output.
+
+Preview (first 500 chars):
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/json/tag.py:6:types. :class:`~flask.sessions.SecureCookieSessionInterface` uses this
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/json/tag.py:7:to serialize the session data, but it may be useful in other places. It
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/json/tag.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 16s</sub>
+
+### ✅ `glob`
+
+**/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo**
+
+"src/**/*.py" in /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo
+
+<details>
+<summary>24 matches</summary>
+
+```
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/json/__init__.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/json/tag.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/json/provider.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/testing.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/views.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/__main__.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/__init__.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/cli.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/templating.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/app.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/scaffold.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/blueprints.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/signals.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/helpers.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/config.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/logging.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/typing.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/blueprints.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/globals.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/debughelpers.py
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/wrappers.py
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py.**
+
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py (lines 1-260)
+
+<details>
+<summary>260 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import collections.abc as c
+4. import hashlib
+5. import typing as t
+6. from collections.abc import MutableMapping
+7. from datetime import datetime
+8. from datetime import timezone
+9. 
+10. from itsdangerous import BadSignature
+11. from itsdangerous import URLSafeTimedSerializer
+12. from werkzeug.datastructures import CallbackDict
+13. 
+14. from .json.tag import TaggedJSONSerializer
+15. 
+16. if t.TYPE_CHECKING:  # pragma: no cover
+17.     import typing_extensions as te
+18. 
+19.     from .app import Flask
+20.     from .wrappers import Request
+21.     from .wrappers import Response
+22. 
+23. 
+24. class SessionMixin(MutableMapping[str, t.Any]):
+25.     """Expands a basic dictionary with session attributes."""
+26. 
+27.     @property
+28.     def permanent(self) -> bool:
+29.         """This reflects the ``'_permanent'`` key in the dict."""
+30.         return self.get("_permanent", False)  # type: ignore[no-any-return]
+31. 
+32.     @permanent.setter
+33.     def permanent(self, value: bool) -> None:
+34.         self["_permanent"] = bool(value)
+35. 
+36.     #: Some implementations can detect whether a session is newly
+37.     #: created, but that is not guaranteed. Use with caution. The mixin
+38.     # default is hard-coded ``False``.
+39.     new = False
+40. 
+41.     #: Some implementations can detect changes to the session and set
+42.     #: this when that happens. The mixin default is hard coded to
+43.     #: ``True``.
+44.     modified = True
+45. 
+46.     accessed = False
+47.     """Indicates if the session was accessed, even if it was not modified. This
+48.     is set when the session object is accessed through the request context,
+49.     including the global :data:`.session` proxy. A ``Vary: cookie`` header will
+50.     be added if this is ``True``.
+51. 
+52.     .. versionchanged:: 3.1.3
+53.         This is tracked by the request context.
+54.     """
+55. 
+56. 
+57. class SecureCookieSession(CallbackDict[str, t.Any], SessionMixin):
+58.     """Base class for sessions based on signed cookies.
+59. 
+60.     This session backend will set the :attr:`modified` and
+61.     :attr:`accessed` attributes. It cannot reliably track whether a
+62.     session is new (vs. empty), so :attr:`new` remains hard coded to
+63.     ``False``.
+64.     """
+65. 
+66.     #: When data is changed, this is set to ``True``. Only the session
+67.     #: dictionary itself is tracked; if the session contains mutable
+68.     #: data (for example a nested dict) then this must be set to
+69.     #: ``True`` manually when modifying that data. The session cookie
+70.     #: will only be written to the response if this is ``True``.
+71.     modified = False
+72. 
+73.     def __init__(
+74.         self,
+75.         initial: c.Mapping[str, t.Any] | None = None,
+76.     ) -> None:
+77.         def on_update(self: te.Self) -> None:
+78.             self.modified = True
+79. 
+80.         super().__init__(initial, on_update)
+81. 
+82. 
+83. class NullSession(SecureCookieSession):
+84.     """Class used to generate nicer error messages if sessions are not
+85.     available.  Will still allow read-only access to the empty session
+86.     but fail on setting.
+87.     """
+88. 
+89.     def _fail(self, *args: t.Any, **kwargs: t.Any) -> t.NoReturn:
+90.         raise RuntimeError(
+91.             "The session is unavailable because no secret "
+92.             "key was set.  Set the secret_key on the "
+93.             "application to something unique and secret."
+94.         )
+95. 
+96.     __setitem__ = __delitem__ = clear = pop = popitem = update = setdefault = _fail
+97.     del _fail
+98. 
+99. 
+100. class SessionInterface:
+101.     """The basic interface you have to implement in order to replace the
+102.     default session interface which uses werkzeug's securecookie
+103.     implementation.  The only methods you have to implement are
+104.     :meth:`open_session` and :meth:`save_session`, the others have
+105.     useful defaults which you don't need to change.
+106. 
+107.     The session object returned by the :meth:`open_session` method has to
+108.     provide a dictionary like interface plus the properties and methods
+109.     from the :class:`SessionMixin`.  We recommend just subclassing a dict
+110.     and adding that mixin::
+111. 
+112.         class Session(dict, SessionMixin):
+113.             pass
+114. 
+115.     If :meth:`open_session` returns ``None`` Flask will call into
+116.     :meth:`make_null_session` to create a session that acts as replacement
+117.     if the session support cannot work because some requirement is not
+118.     fulfilled.  The default :class:`NullSession` class that is created
+119.     will complain that the secret key was not set.
+120. 
+121.     To replace the session interface on an application all you have to do
+122.     is to assign :attr:`flask.Flask.session_interface`::
+123. 
+124.         app = Flask(__name__)
+125.         app.session_interface = MySessionInterface()
+126. 
+127.     Multiple requests with the same session may be sent and handled
+128.     concurrently. When implementing a new session interface, consider
+129.     whether reads or writes to the backing store must be synchronized.
+130.     There is no guarantee on the order in which the session for each
+131.     request is opened or saved, it will occur in the order that requests
+132.     begin and end processing.
+133. 
+134.     .. versionadded:: 0.8
+135.     """
+136. 
+137.     #: :meth:`make_null_session` will look here for the class that should
+138.     #: be created when a null session is requested.  Likewise the
+139.     #: :meth:`is_null_session` method will perform a typecheck against
+140.     #: this type.
+141.     null_session_class = NullSession
+142. 
+143.     #: A flag that indicates if the session interface is pickle based.
+144.     #: This can be used by Flask extensions to make a decision in regards
+145.     #: to how to deal with the session object.
+146.     #:
+147.     #: .. versionadded:: 0.10
+148.     pickle_based = False
+149. 
+150.     def make_null_session(self, app: Flask) -> NullSession:
+151.         """Creates a null session which acts as a replacement object if the
+152.         real session support could not be loaded due to a configuration
+153.         error.  This mainly aids the user experience because the job of the
+154.         null session is to still support lookup without complaining but
+155.         modifications are answered with a helpful error message of what
+156.         failed.
+157. 
+158.         This creates an instance of :attr:`null_session_class` by default.
+159.         """
+160.         return self.null_session_class()
+161. 
+162.     def is_null_session(self, obj: object) -> bool:
+163.         """Checks if a given object is a null session.  Null sessions are
+164.         not asked to be saved.
+165. 
+166.         This checks if the object is an instance of :attr:`null_session_class`
+167.         by default.
+168.         """
+169.         return isinstance(obj, self.null_session_class)
+170. 
+171.     def get_cookie_name(self, app: Flask) -> str:
+172.         """The name of the session cookie. Uses``app.config["SESSION_COOKIE_NAME"]``."""
+173.         return app.config["SESSION_COOKIE_NAME"]  # type: ignore[no-any-return]
+174. 
+175.     def get_cookie_domain(self, app: Flask) -> str | None:
+176.         """The value of the ``Domain`` parameter on the session cookie. If not set,
+177.         browsers will only send the cookie to the exact domain it was set from.
+178.         Otherwise, they will send it to any subdomain of the given value as well.
+179. 
+180.         Uses the :data:`SESSION_COOKIE_DOMAIN` config.
+181. 
+182.         .. versionchanged:: 2.3
+183.             Not set by default, does not fall back to ``SERVER_NAME``.
+184.         """
+185.         return app.config["SESSION_COOKIE_DOMAIN"]  # type: ignore[no-any-return]
+186. 
+187.     def get_cookie_path(self, app: Flask) -> str:
+188.         """Returns the path for which the cookie should be valid.  The
+189.         default implementation uses the value from the ``SESSION_COOKIE_PATH``
+190.         config var if it's set, and falls back to ``APPLICATION_ROOT`` or
+191.         uses ``/`` if it's ``None``.
+192.         """
+193.         return app.config["SESSION_COOKIE_PATH"] or app.config["APPLICATION_ROOT"]  # type: ignore[no-any-return]
+194. 
+195.     def get_cookie_httponly(self, app: Flask) -> bool:
+196.         """Returns True if the session cookie should be httponly.  This
+197.         currently just returns the value of the ``SESSION_COOKIE_HTTPONLY``
+198.         config var.
+199.         """
+200.         return app.config["SESSION_COOKIE_HTTPONLY"]  # type: ignore[no-any-return]
+201. 
+202.     def get_cookie_secure(self, app: Flask) -> bool:
+203.         """Returns True if the cookie should be secure.  This currently
+204.         just returns the value of the ``SESSION_COOKIE_SECURE`` setting.
+205.         """
+206.         return app.config["SESSION_COOKIE_SECURE"]  # type: ignore[no-any-return]
+207. 
+208.     def get_cookie_samesite(self, app: Flask) -> str | None:
+209.         """Return ``'Strict'`` or ``'Lax'`` if the cookie should use the
+210.         ``SameSite`` attribute. This currently just returns the value of
+211.         the :data:`SESSION_COOKIE_SAMESITE` setting.
+212.         """
+213.         return app.config["SESSION_COOKIE_SAMESITE"]  # type: ignore[no-any-return]
+214. 
+215.     def get_cookie_partitioned(self, app: Flask) -> bool:
+216.         """Returns True if the cookie should be partitioned. By default, uses
+217.         the value of :data:`SESSION_COOKIE_PARTITIONED`.
+218. 
+219.         .. versionadded:: 3.1
+220.         """
+221.         return app.config["SESSION_COOKIE_PARTITIONED"]  # type: ignore[no-any-return]
+222. 
+223.     def get_expiration_time(self, app: Flask, session: SessionMixin) -> datetime | None:
+224.         """A helper method that returns an expiration date for the session
+225.         or ``None`` if the session is linked to the browser session.  The
+226.         default implementation returns now + the permanent session
+227.         lifetime configured on the application.
+228.         """
+229.         if session.permanent:
+230.             return datetime.now(timezone.utc) + app.permanent_session_lifetime
+231.         return None
+232. 
+233.     def should_set_cookie(self, app: Flask, session: SessionMixin) -> bool:
+234.         """Used by session backends to determine if a ``Set-Cookie`` header
+235.         should be set for this session cookie for this response. If the session
+236.         has been modified, the cookie is set. If the session is permanent and
+237.         the ``SESSION_REFRESH_EACH_REQUEST`` config is true, the cookie is
+238.         always set.
+239. 
+240.         This check is usually skipped if the session was deleted.
+241. 
+242.         .. versionadded:: 0.11
+243.         """
+244. 
+245.         return session.modified or (
+246.             session.permanent and app.config["SESSION_REFRESH_EACH_REQUEST"]
+247.         )
+248. 
+249.     def open_session(self, app: Flask, request: Request) -> SessionMixin | None:
+250.         """This is called at the beginning of each request, after
+251.         pushing the request context, before matching the URL.
+252. 
+253.         This must return an object which implements a dictionary-like
+254.         interface as well as the :class:`SessionMixin` interface.
+255. 
+256.         This will return ``None`` to indicate that loading failed in
+257.         some way that is not immediately an error. The request
+258.         context will fall back to using :meth:`make_null_session`
+259.         in this case.
+260.         """
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 20s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "Vary|Cookie",
+  "path": "/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>20 lines</summary>
+
+```
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py:171:    so that the ``Vary: cookie`` header will be set. Modifying ``session`` in
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:49:    including the global :data:`.session` proxy. A ``Vary: cookie`` header will
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:57:class SecureCookieSession(CallbackDict[str, t.Any], SessionMixin):
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:83:class NullSession(SecureCookieSession):
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:234:        """Used by session backends to determine if a ``Set-Cookie`` header
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:284:class SecureCookieSessionInterface(SessionInterface):
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:301:    session_class = SecureCookieSession
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:323:    def open_session(self, app: Flask, request: Request) -> SecureCookieSession | None:
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:348:        # Add a "Vary: Cookie" header if the session was accessed at all.
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:350:            response.vary.add("Cookie")
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:365:                response.vary.add("Cookie")
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:385:        response.vary.add("Cookie")
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:45:from .sessions import SecureCookieSessionInterface
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:250:    #: :class:`~flask.sessions.SecureCookieSessionInterface` is used here.
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:253:    session_interface: SessionInterface = SecureCookieSessionInterface()
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/helpers.py:80:    well so that the ``Vary: cookie`` header will be set. Do not modify the
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/helpers.py:81:    session in the generator, as the ``Set-Cookie`` header will already be sent.
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/json/tag.py:6:types. :class:`~flask.sessions.SecureCookieSessionInterface` uses this
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/testing.py:157:                "Cookies are disabled. Create a client with 'use_cookies=True'."
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/testing.py:182:            resp.headers.getlist("Set-Cookie"),
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py.**
+
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py (lines 300-400)
+
+<details>
+<summary>87 lines</summary>
+
+```
+300.     serializer = session_json_serializer
+301.     session_class = SecureCookieSession
+302. 
+303.     def get_signing_serializer(self, app: Flask) -> URLSafeTimedSerializer | None:
+304.         if not app.secret_key:
+305.             return None
+306. 
+307.         keys: list[str | bytes] = []
+308. 
+309.         if fallbacks := app.config["SECRET_KEY_FALLBACKS"]:
+310.             keys.extend(fallbacks)
+311. 
+312.         keys.append(app.secret_key)  # itsdangerous expects current key at top
+313.         return URLSafeTimedSerializer(
+314.             keys,  # type: ignore[arg-type]
+315.             salt=self.salt,
+316.             serializer=self.serializer,
+317.             signer_kwargs={
+318.                 "key_derivation": self.key_derivation,
+319.                 "digest_method": self.digest_method,
+320.             },
+321.         )
+322. 
+323.     def open_session(self, app: Flask, request: Request) -> SecureCookieSession | None:
+324.         s = self.get_signing_serializer(app)
+325.         if s is None:
+326.             return None
+327.         val = request.cookies.get(self.get_cookie_name(app))
+328.         if not val:
+329.             return self.session_class()
+330.         max_age = int(app.permanent_session_lifetime.total_seconds())
+331.         try:
+332.             data = s.loads(val, max_age=max_age)
+333.             return self.session_class(data)
+334.         except BadSignature:
+335.             return self.session_class()
+336. 
+337.     def save_session(
+338.         self, app: Flask, session: SessionMixin, response: Response
+339.     ) -> None:
+340.         name = self.get_cookie_name(app)
+341.         domain = self.get_cookie_domain(app)
+342.         path = self.get_cookie_path(app)
+343.         secure = self.get_cookie_secure(app)
+344.         partitioned = self.get_cookie_partitioned(app)
+345.         samesite = self.get_cookie_samesite(app)
+346.         httponly = self.get_cookie_httponly(app)
+347. 
+348.         # Add a "Vary: Cookie" header if the session was accessed at all.
+349.         if session.accessed:
+350.             response.vary.add("Cookie")
+351. 
+352.         # If the session is modified to be empty, remove the cookie.
+353.         # If the session is empty, return without setting the cookie.
+354.         if not session:
+355.             if session.modified:
+356.                 response.delete_cookie(
+357.                     name,
+358.                     domain=domain,
+359.                     path=path,
+360.                     secure=secure,
+361.                     partitioned=partitioned,
+362.                     samesite=samesite,
+363.                     httponly=httponly,
+364.                 )
+365.                 response.vary.add("Cookie")
+366. 
+367.             return
+368. 
+369.         if not self.should_set_cookie(app, session):
+370.             return
+371. 
+372.         expires = self.get_expiration_time(app, session)
+373.         val = self.get_signing_serializer(app).dumps(dict(session))  # type: ignore[union-attr]
+374.         response.set_cookie(
+375.             name,
+376.             val,
+377.             expires=expires,
+378.             httponly=httponly,
+379.             domain=domain,
+380.             path=path,
+381.             secure=secure,
+382.             partitioned=partitioned,
+383.             samesite=samesite,
+384.         )
+385.         response.vary.add("Cookie")
+386.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py (lines 130-230)
+
+<details>
+<summary>101 lines</summary>
+
+```
+130.             @after_this_request
+131.             def add_header(response):
+132.                 response.headers["X-Foo"] = "Parachute"
+133.                 return response
+134. 
+135.             return "Hello, World!"
+136. 
+137.     .. versionadded:: 0.9
+138.     """
+139.     ctx = _cv_app.get(None)
+140. 
+141.     if ctx is None or not ctx.has_request:
+142.         raise RuntimeError(
+143.             "'after_this_request' can only be used when a request"
+144.             " context is active, such as in a view function."
+145.         )
+146. 
+147.     ctx._after_request_functions.append(f)
+148.     return f
+149. 
+150. 
+151. F = t.TypeVar("F", bound=t.Callable[..., t.Any])
+152. 
+153. 
+154. def copy_current_request_context(f: F) -> F:
+155.     """Decorate a function to run inside the current request context. This can
+156.     be used when starting a background task, otherwise it will not see the app
+157.     and request objects that were active in the parent.
+158. 
+159.     .. warning::
+160. 
+161.         Due to the following caveats, it is often safer (and simpler) to pass
+162.         the data you need when starting the task, rather than using this and
+163.         relying on the context objects.
+164. 
+165.     In order to avoid execution switching partially though reading data, either
+166.     read the request body (access ``form``, ``json``, ``data``, etc) before
+167.     starting the task, or use a lock. This can be an issue when using threading,
+168.     but shouldn't be an issue when using greenlet/gevent or asyncio.
+169. 
+170.     If the task will access ``session``, be sure to do so in the parent as well
+171.     so that the ``Vary: cookie`` header will be set. Modifying ``session`` in
+172.     the task should be avoided, as it may execute after the response cookie has
+173.     already been written.
+174. 
+175.     .. code-block:: python
+176. 
+177.         import gevent
+178.         from flask import copy_current_request_context
+179. 
+180.         @app.route('/')
+181.         def index():
+182.             @copy_current_request_context
+183.             def do_some_work():
+184.                 # do some work here, it can access flask.request or
+185.                 # flask.session like you would otherwise in the view function.
+186.                 ...
+187.             gevent.spawn(do_some_work)
+188.             return 'Regular response'
+189. 
+190.     .. versionadded:: 0.10
+191.     """
+192.     ctx = _cv_app.get(None)
+193. 
+194.     if ctx is None:
+195.         raise RuntimeError(
+196.             "'copy_current_request_context' can only be used when a"
+197.             " request context is active, such as in a view function."
+198.         )
+199. 
+200.     ctx = ctx.copy()
+201. 
+202.     def wrapper(*args: t.Any, **kwargs: t.Any) -> t.Any:
+203.         with ctx:
+204.             return ctx.app.ensure_sync(f)(*args, **kwargs)
+205. 
+206.     return update_wrapper(wrapper, f)  # type: ignore[return-value]
+207. 
+208. 
+209. def has_request_context() -> bool:
+210.     """Test if an app context is active and if it has request information.
+211. 
+212.     .. code-block:: python
+213. 
+214.         from flask import has_request_context, request
+215. 
+216.         if has_request_context():
+217.             remote_addr = request.remote_addr
+218. 
+219.     If a request context is active, the :data:`.request` and :data:`.session`
+220.     context proxies will available and ``True``, otherwise ``False``. You can
+221.     use that to test the data you use, rather than using this function.
+222. 
+223.     .. code-block:: python
+224. 
+225.         from flask import request
+226. 
+227.         if request:
+228.             remote_addr = request.remote_addr
+229. 
+230.     .. versionadded:: 0.7
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 27s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/helpers.py.**
+
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/helpers.py (lines 60-110)
+
+<details>
+<summary>51 lines</summary>
+
+```
+60. ) -> t.Callable[[t.Iterator[t.AnyStr]], t.Iterator[t.AnyStr]]: ...
+61. 
+62. 
+63. def stream_with_context(
+64.     generator_or_function: t.Iterator[t.AnyStr] | t.Callable[..., t.Iterator[t.AnyStr]],
+65. ) -> t.Iterator[t.AnyStr] | t.Callable[[t.Iterator[t.AnyStr]], t.Iterator[t.AnyStr]]:
+66.     """Wrap a response generator function so that it runs inside the current
+67.     request context. This keeps :data:`.request`, :data:`.session`, and :data:`.g`
+68.     available, even though at the point the generator runs the request context
+69.     will typically have ended.
+70. 
+71.     .. warning::
+72. 
+73.         Due to the following caveat, it is often safer to pass the data you
+74.         need as arguments to the generator, rather than relying on the context
+75.         objects.
+76. 
+77.     More headers cannot be sent after the body has begun. Therefore, you must
+78.     make sure all headers are set before starting the response. In particular,
+79.     if the generator will access ``session``, be sure to do so in the view as
+80.     well so that the ``Vary: cookie`` header will be set. Do not modify the
+81.     session in the generator, as the ``Set-Cookie`` header will already be sent.
+82. 
+83.     Use it as a decorator on a generator function:
+84. 
+85.     .. code-block:: python
+86. 
+87.         from flask import stream_with_context, request, Response
+88. 
+89.         @app.get("/stream")
+90.         def streamed_response():
+91.             @stream_with_context
+92.             def generate():
+93.                 yield "Hello "
+94.                 yield request.args["name"]
+95.                 yield "!"
+96. 
+97.             return Response(generate())
+98. 
+99.     Or use it as a wrapper around a created generator:
+100. 
+101.     .. code-block:: python
+102. 
+103.         from flask import stream_with_context, request, Response
+104. 
+105.         @app.get("/stream")
+106.         def streamed_response():
+107.             def generate():
+108.                 yield "Hello "
+109.                 yield request.args["name"]
+110.                 yield "!"
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### 💬 Copilot
+
+I found the header is only added in `save_session`, so the bug is likely that `session.accessed` is getting flipped too eagerly. I’m narrowing that to the request-context/session proxy path now.
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "accessed\\s*=\\s*True|\\.accessed|accessed =",
+  "path": "/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:46:    accessed = False
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:349:        if session.accessed:
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/templating.py:31:        # RequestContext.session, which sets session.accessed.
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py:399:        :exc:`RuntimeError`. Accessing this sets :attr:`.SessionMixin.accessed`.
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py:402:        session.accessed = True
+```
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/globals.py.**
+
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/globals.py (lines 1-220)
+
+<details>
+<summary>78 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import typing as t
+4. from contextvars import ContextVar
+5. 
+6. from werkzeug.local import LocalProxy
+7. 
+8. if t.TYPE_CHECKING:  # pragma: no cover
+9.     from .app import Flask
+10.     from .ctx import _AppCtxGlobals
+11.     from .ctx import AppContext
+12.     from .sessions import SessionMixin
+13.     from .wrappers import Request
+14. 
+15.     T = t.TypeVar("T", covariant=True)
+16. 
+17.     class ProxyMixin(t.Protocol[T]):
+18.         def _get_current_object(self) -> T: ...
+19. 
+20.     # These subclasses inform type checkers that the proxy objects look like the
+21.     # proxied type along with the _get_current_object method.
+22.     class FlaskProxy(ProxyMixin[Flask], Flask): ...
+23. 
+24.     class AppContextProxy(ProxyMixin[AppContext], AppContext): ...
+25. 
+26.     class _AppCtxGlobalsProxy(ProxyMixin[_AppCtxGlobals], _AppCtxGlobals): ...
+27. 
+28.     class RequestProxy(ProxyMixin[Request], Request): ...
+29. 
+30.     class SessionMixinProxy(ProxyMixin[SessionMixin], SessionMixin): ...
+31. 
+32. 
+33. _no_app_msg = """\
+34. Working outside of application context.
+35. 
+36. Attempted to use functionality that expected a current application to be set. To
+37. solve this, set up an app context using 'with app.app_context()'. See the
+38. documentation on app context for more information.\
+39. """
+40. _cv_app: ContextVar[AppContext] = ContextVar("flask.app_ctx")
+41. app_ctx: AppContextProxy = LocalProxy(  # type: ignore[assignment]
+42.     _cv_app, unbound_message=_no_app_msg
+43. )
+44. current_app: FlaskProxy = LocalProxy(  # type: ignore[assignment]
+45.     _cv_app, "app", unbound_message=_no_app_msg
+46. )
+47. g: _AppCtxGlobalsProxy = LocalProxy(  # type: ignore[assignment]
+48.     _cv_app, "g", unbound_message=_no_app_msg
+49. )
+50. 
+51. _no_req_msg = """\
+52. Working outside of request context.
+53. 
+54. Attempted to use functionality that expected an active HTTP request. See the
+55. documentation on request context for more information.\
+56. """
+57. request: RequestProxy = LocalProxy(  # type: ignore[assignment]
+58.     _cv_app, "request", unbound_message=_no_req_msg
+59. )
+60. session: SessionMixinProxy = LocalProxy(  # type: ignore[assignment]
+61.     _cv_app, "session", unbound_message=_no_req_msg
+62. )
+63. 
+64. 
+65. def __getattr__(name: str) -> t.Any:
+66.     import warnings
+67. 
+68.     if name == "request_ctx":
+69.         warnings.warn(
+70.             "'request_ctx' has merged with 'app_ctx', and will be removed"
+71.             " in Flask 4.0. Use 'app_ctx' instead.",
+72.             DeprecationWarning,
+73.             stacklevel=2,
+74.         )
+75.         return app_ctx
+76. 
+77.     raise AttributeError(name)
+78.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 32s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py (lines 1-140)
+
+<details>
+<summary>140 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import contextvars
+4. import typing as t
+5. from functools import update_wrapper
+6. from types import TracebackType
+7. 
+8. from werkzeug.exceptions import HTTPException
+9. from werkzeug.routing import MapAdapter
+10. 
+11. from . import typing as ft
+12. from .globals import _cv_app
+13. from .helpers import _CollectErrors
+14. from .signals import appcontext_popped
+15. from .signals import appcontext_pushed
+16. 
+17. if t.TYPE_CHECKING:
+18.     import typing_extensions as te
+19.     from _typeshed.wsgi import WSGIEnvironment
+20. 
+21.     from .app import Flask
+22.     from .sessions import SessionMixin
+23.     from .wrappers import Request
+24. 
+25. 
+26. # a singleton sentinel value for parameter defaults
+27. _sentinel = object()
+28. 
+29. 
+30. class _AppCtxGlobals:
+31.     """A plain object. Used as a namespace for storing data during an
+32.     application context.
+33. 
+34.     Creating an app context automatically creates this object, which is
+35.     made available as the :data:`.g` proxy.
+36. 
+37.     .. describe:: 'key' in g
+38. 
+39.         Check whether an attribute is present.
+40. 
+41.         .. versionadded:: 0.10
+42. 
+43.     .. describe:: iter(g)
+44. 
+45.         Return an iterator over the attribute names.
+46. 
+47.         .. versionadded:: 0.10
+48.     """
+49. 
+50.     # Define attr methods to let mypy know this is a namespace object
+51.     # that has arbitrary attributes.
+52. 
+53.     def __getattr__(self, name: str) -> t.Any:
+54.         try:
+55.             return self.__dict__[name]
+56.         except KeyError:
+57.             raise AttributeError(name) from None
+58. 
+59.     def __setattr__(self, name: str, value: t.Any) -> None:
+60.         self.__dict__[name] = value
+61. 
+62.     def __delattr__(self, name: str) -> None:
+63.         try:
+64.             del self.__dict__[name]
+65.         except KeyError:
+66.             raise AttributeError(name) from None
+67. 
+68.     def get(self, name: str, default: t.Any | None = None) -> t.Any:
+69.         """Get an attribute by name, or a default value. Like
+70.         :meth:`dict.get`.
+71. 
+72.         :param name: Name of attribute to get.
+73.         :param default: Value to return if the attribute is not present.
+74. 
+75.         .. versionadded:: 0.10
+76.         """
+77.         return self.__dict__.get(name, default)
+78. 
+79.     def pop(self, name: str, default: t.Any = _sentinel) -> t.Any:
+80.         """Get and remove an attribute by name. Like :meth:`dict.pop`.
+81. 
+82.         :param name: Name of attribute to pop.
+83.         :param default: Value to return if the attribute is not present,
+84.             instead of raising a ``KeyError``.
+85. 
+86.         .. versionadded:: 0.11
+87.         """
+88.         if default is _sentinel:
+89.             return self.__dict__.pop(name)
+90.         else:
+91.             return self.__dict__.pop(name, default)
+92. 
+93.     def setdefault(self, name: str, default: t.Any = None) -> t.Any:
+94.         """Get the value of an attribute if it is present, otherwise
+95.         set and return a default value. Like :meth:`dict.setdefault`.
+96. 
+97.         :param name: Name of attribute to get.
+98.         :param default: Value to set and return if the attribute is not
+99.             present.
+100. 
+101.         .. versionadded:: 0.11
+102.         """
+103.         return self.__dict__.setdefault(name, default)
+104. 
+105.     def __contains__(self, item: str) -> bool:
+106.         return item in self.__dict__
+107. 
+108.     def __iter__(self) -> t.Iterator[str]:
+109.         return iter(self.__dict__)
+110. 
+111.     def __repr__(self) -> str:
+112.         ctx = _cv_app.get(None)
+113.         if ctx is not None:
+114.             return f"<flask.g of '{ctx.app.name}'>"
+115.         return object.__repr__(self)
+116. 
+117. 
+118. def after_this_request(
+119.     f: ft.AfterRequestCallable[t.Any],
+120. ) -> ft.AfterRequestCallable[t.Any]:
+121.     """Decorate a function to run after the current request. The behavior is the
+122.     same as :meth:`.Flask.after_request`, except it only applies to the current
+123.     request, rather than every request. Therefore, it must be used within a
+124.     request context, rather than during setup.
+125. 
+126.     .. code-block:: python
+127. 
+128.         @app.route("/")
+129.         def index():
+130.             @after_this_request
+131.             def add_header(response):
+132.                 response.headers["X-Foo"] = "Parachute"
+133.                 return response
+134. 
+135.             return "Hello, World!"
+136. 
+137.     .. versionadded:: 0.9
+138.     """
+139.     ctx = _cv_app.get(None)
+140.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py (lines 360-430)
+
+<details>
+<summary>71 lines</summary>
+
+```
+360.             The current session data is used instead of reloading the original data.
+361. 
+362.         .. versionadded:: 0.10
+363.         """
+364.         return self.__class__(
+365.             self.app,
+366.             request=self._request,
+367.             session=self._session,
+368.         )
+369. 
+370.     @property
+371.     def request(self) -> Request:
+372.         """The request object associated with this context. Accessed through
+373.         :data:`.request`. Only available in request contexts, otherwise raises
+374.         :exc:`RuntimeError`.
+375.         """
+376.         if self._request is None:
+377.             raise RuntimeError("There is no request in this context.")
+378. 
+379.         return self._request
+380. 
+381.     def _get_session(self) -> SessionMixin:
+382.         """Open the session if it is not already open for this request context."""
+383.         if self._request is None:
+384.             raise RuntimeError("There is no request in this context.")
+385. 
+386.         if self._session is None:
+387.             si = self.app.session_interface
+388.             self._session = si.open_session(self.app, self.request)
+389. 
+390.             if self._session is None:
+391.                 self._session = si.make_null_session(self.app)
+392. 
+393.         return self._session
+394. 
+395.     @property
+396.     def session(self) -> SessionMixin:
+397.         """The session object associated with this context. Accessed through
+398.         :data:`.session`. Only available in request contexts, otherwise raises
+399.         :exc:`RuntimeError`. Accessing this sets :attr:`.SessionMixin.accessed`.
+400.         """
+401.         session = self._get_session()
+402.         session.accessed = True
+403.         return session
+404. 
+405.     def match_request(self) -> None:
+406.         """Apply routing to the current request, storing either the matched
+407.         endpoint and args, or a routing exception.
+408.         """
+409.         try:
+410.             result = self.url_adapter.match(return_rule=True)  # type: ignore[union-attr]
+411.         except HTTPException as e:
+412.             self._request.routing_exception = e  # type: ignore[union-attr]
+413.         else:
+414.             self._request.url_rule, self._request.view_args = result  # type: ignore[union-attr]
+415. 
+416.     def push(self) -> None:
+417.         """Push this context so that it is the active context. If this is a
+418.         request context, calls :meth:`match_request` to perform routing with
+419.         the context active.
+420. 
+421.         Typically, this is not used directly. Instead, use a ``with`` block
+422.         to manage the context.
+423. 
+424.         In some situations, such as streaming or testing, the context may be
+425.         pushed multiple times. It will only trigger matching and signals if it
+426.         is not currently pushed.
+427.         """
+428.         self._push_count += 1
+429. 
+430.         if self._cv_token is not None:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/templating.py.**
+
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/templating.py (lines 1-120)
+
+<details>
+<summary>120 lines</summary>
+
+```
+1. from __future__ import annotations
+2. 
+3. import typing as t
+4. 
+5. from jinja2 import BaseLoader
+6. from jinja2 import Environment as BaseEnvironment
+7. from jinja2 import Template
+8. from jinja2 import TemplateNotFound
+9. 
+10. from .ctx import AppContext
+11. from .globals import app_ctx
+12. from .helpers import stream_with_context
+13. from .signals import before_render_template
+14. from .signals import template_rendered
+15. 
+16. if t.TYPE_CHECKING:  # pragma: no cover
+17.     from .sansio.app import App
+18.     from .sansio.scaffold import Scaffold
+19. 
+20. 
+21. def _default_template_ctx_processor() -> dict[str, t.Any]:
+22.     """Default template context processor.  Replaces the ``request`` and ``g``
+23.     proxies with their concrete objects for faster access.
+24.     """
+25.     ctx = app_ctx._get_current_object()
+26.     rv: dict[str, t.Any] = {"g": ctx.g}
+27. 
+28.     if ctx.has_request:
+29.         rv["request"] = ctx.request
+30.         # The session proxy cannot be replaced, accessing it gets
+31.         # RequestContext.session, which sets session.accessed.
+32. 
+33.     return rv
+34. 
+35. 
+36. class Environment(BaseEnvironment):
+37.     """Works like a regular Jinja environment but has some additional
+38.     knowledge of how Flask's blueprint works so that it can prepend the
+39.     name of the blueprint to referenced templates if necessary.
+40.     """
+41. 
+42.     def __init__(self, app: App, **options: t.Any) -> None:
+43.         if "loader" not in options:
+44.             options["loader"] = app.create_global_jinja_loader()
+45.         BaseEnvironment.__init__(self, **options)
+46.         self.app = app
+47. 
+48. 
+49. class DispatchingJinjaLoader(BaseLoader):
+50.     """A loader that looks for templates in the application and all
+51.     the blueprint folders.
+52.     """
+53. 
+54.     def __init__(self, app: App) -> None:
+55.         self.app = app
+56. 
+57.     def get_source(
+58.         self, environment: BaseEnvironment, template: str
+59.     ) -> tuple[str, str | None, t.Callable[[], bool] | None]:
+60.         if self.app.config["EXPLAIN_TEMPLATE_LOADING"]:
+61.             return self._get_source_explained(environment, template)
+62.         return self._get_source_fast(environment, template)
+63. 
+64.     def _get_source_explained(
+65.         self, environment: BaseEnvironment, template: str
+66.     ) -> tuple[str, str | None, t.Callable[[], bool] | None]:
+67.         attempts = []
+68.         rv: tuple[str, str | None, t.Callable[[], bool] | None] | None
+69.         trv: None | (tuple[str, str | None, t.Callable[[], bool] | None]) = None
+70. 
+71.         for srcobj, loader in self._iter_loaders(template):
+72.             try:
+73.                 rv = loader.get_source(environment, template)
+74.                 if trv is None:
+75.                     trv = rv
+76.             except TemplateNotFound:
+77.                 rv = None
+78.             attempts.append((loader, srcobj, rv))
+79. 
+80.         from .debughelpers import explain_template_loading_attempts
+81. 
+82.         explain_template_loading_attempts(self.app, template, attempts)
+83. 
+84.         if trv is not None:
+85.             return trv
+86.         raise TemplateNotFound(template)
+87. 
+88.     def _get_source_fast(
+89.         self, environment: BaseEnvironment, template: str
+90.     ) -> tuple[str, str | None, t.Callable[[], bool] | None]:
+91.         for _srcobj, loader in self._iter_loaders(template):
+92.             try:
+93.                 return loader.get_source(environment, template)
+94.             except TemplateNotFound:
+95.                 continue
+96.         raise TemplateNotFound(template)
+97. 
+98.     def _iter_loaders(self, template: str) -> t.Iterator[tuple[Scaffold, BaseLoader]]:
+99.         loader = self.app.jinja_loader
+100.         if loader is not None:
+101.             yield self.app, loader
+102. 
+103.         for blueprint in self.app.iter_blueprints():
+104.             loader = blueprint.jinja_loader
+105.             if loader is not None:
+106.                 yield blueprint, loader
+107. 
+108.     def list_templates(self) -> list[str]:
+109.         result = set()
+110.         loader = self.app.jinja_loader
+111.         if loader is not None:
+112.             result.update(loader.list_templates())
+113. 
+114.         for blueprint in self.app.iter_blueprints():
+115.             loader = blueprint.jinja_loader
+116.             if loader is not None:
+117.                 for template in loader.list_templates():
+118.                     result.add(template)
+119. 
+120.         return list(result)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 37s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "template_context_processors|update_template_context|context_processor",
+  "path": "/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>33 lines</summary>
+
+```
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:64:T_shell_context_processor = t.TypeVar(
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:65:    "T_shell_context_processor", bound=ft.ShellContextProcessorCallable
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:591:    def update_template_context(
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:615:            if name in self.template_context_processors:
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:616:                for func in self.template_context_processors[name]:
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:629:        for processor in self.shell_context_processors:
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/templating.py:125:    app.update_template_context(ctx, context)
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/templating.py:167:    app.update_template_context(ctx, context)
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/scaffold.py:32:T_template_context_processor = t.TypeVar(
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/scaffold.py:33:    "T_template_context_processor", bound=ft.TemplateContextProcessorCallable
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/scaffold.py:177:        #: To register a function, use the :meth:`context_processor`
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/scaffold.py:182:        self.template_context_processors: dict[
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/scaffold.py:542:    def context_processor(
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/scaffold.py:544:        f: T_template_context_processor,
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/scaffold.py:545:    ) -> T_template_context_processor:
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/scaffold.py:553:        and affect every template, use :meth:`.Blueprint.app_context_processor`.
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/scaffold.py:555:        self.template_context_processors[None].append(f)
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/blueprints.py:22:T_template_context_processor = t.TypeVar(
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/blueprints.py:23:    "T_template_context_processor", bound=ft.TemplateContextProcessorCallable
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/blueprints.py:410:        extend(self.template_context_processors, app.template_context_processors)
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/blueprints.py:644:    def app_context_processor(
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/blueprints.py:645:        self, f: T_template_context_processor
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/blueprints.py:646:    ) -> T_template_context_processor:
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/blueprints.py:647:        """Like :meth:`context_processor`, but for templates rendered by every view, not
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/blueprints.py:648:        only by the blueprint. Equivalent to :meth:`.Flask.context_processor`.
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/blueprints.py:651:            lambda s: s.app.template_context_processors.setdefault(None, []).append(f)
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/app.py:43:T_shell_context_processor = t.TypeVar(
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/app.py:44:    "T_shell_context_processor", bound=ft.ShellContextProcessorCallable
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/app.py:366:        self.shell_context_processors: list[ft.ShellContextProcessorCallable] = []
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/app.py:855:    def shell_context_processor(
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/app.py:856:        self, f: T_shell_context_processor
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/app.py:857:    ) -> T_shell_context_processor:
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sansio/app.py:862:        self.shell_context_processors.append(f)
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "save_session\\(",
+  "path": "/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 50
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:263:    def save_session(
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:337:    def save_session(
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:1430:            self.session_interface.save_session(self, ctx.session, response)
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/testing.py:177:            app.session_interface.save_session(app, sess, resp)
+```
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "_session|\\.session\\b",
+  "path": "/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 200
+}
+```
+
+</details>
+
+```
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:1429:        if not self.session_interface.is_null_session(ctx.session):
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:1430:            self.session_interface.save_session(self, ctx.session, response)
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:1519:        :data:`.session`, :data:`g:, and :data:`.current_app` become available.
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py:1534:        :data:`.session`, :data:`g:, and :data:`.current_app` become available.
+```
+
+
+---
+
+<sub>⏱️ 42s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py.**
+
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py (lines 1270-1355)
+
+<details>
+<summary>86 lines</summary>
+
+```
+1270.         .. versionchanged:: 2.2
+1271.             A generator will be converted to a streaming response.
+1272.             A list will be converted to a JSON response.
+1273. 
+1274.         .. versionchanged:: 1.1
+1275.             A dict will be converted to a JSON response.
+1276. 
+1277.         .. versionchanged:: 0.9
+1278.            Previously a tuple was interpreted as the arguments for the
+1279.            response object.
+1280.         """
+1281. 
+1282.         status: int | None = None
+1283.         headers: HeadersValue | None = None
+1284. 
+1285.         # unpack tuple returns
+1286.         if isinstance(rv, tuple):
+1287.             len_rv = len(rv)
+1288. 
+1289.             # a 3-tuple is unpacked directly
+1290.             if len_rv == 3:
+1291.                 rv, status, headers = rv  # type: ignore[misc]
+1292.             # decide if a 2-tuple has status or headers
+1293.             elif len_rv == 2:
+1294.                 if isinstance(rv[1], (Headers, dict, tuple, list)):
+1295.                     rv, headers = rv  # pyright: ignore
+1296.                 else:
+1297.                     rv, status = rv  # type: ignore[assignment,misc]
+1298.             # other sized tuples are not allowed
+1299.             else:
+1300.                 raise TypeError(
+1301.                     "The view function did not return a valid response tuple."
+1302.                     " The tuple must have the form (body, status, headers),"
+1303.                     " (body, status), or (body, headers)."
+1304.                 )
+1305. 
+1306.         # the body must not be None
+1307.         if rv is None:
+1308.             raise TypeError(
+1309.                 f"The view function for {request.endpoint!r} did not"
+1310.                 " return a valid response. The function either returned"
+1311.                 " None or ended without a return statement."
+1312.             )
+1313. 
+1314.         # make sure the body is an instance of the response class
+1315.         if not isinstance(rv, self.response_class):
+1316.             if isinstance(rv, (str, bytes, bytearray)) or isinstance(rv, cabc.Iterator):
+1317.                 # let the response class set the status and headers instead of
+1318.                 # waiting to do it manually, so that the class can handle any
+1319.                 # special logic
+1320.                 rv = self.response_class(
+1321.                     rv,  # pyright: ignore
+1322.                     status=status,
+1323.                     headers=headers,  # type: ignore[arg-type]
+1324.                 )
+1325.                 status = headers = None
+1326.             elif isinstance(rv, (dict, list)):
+1327.                 rv = self.json.response(rv)
+1328.             elif isinstance(rv, BaseResponse) or callable(rv):
+1329.                 # evaluate a WSGI callable, or coerce a different response
+1330.                 # class to the correct type
+1331.                 try:
+1332.                     rv = self.response_class.force_type(
+1333.                         rv,  # type: ignore[arg-type]
+1334.                         request.environ,
+1335.                     )
+1336.                 except TypeError as e:
+1337.                     raise TypeError(
+1338.                         f"{e}\nThe view function did not return a valid"
+1339.                         " response. The return type must be a string,"
+1340.                         " dict, list, tuple with headers or status,"
+1341.                         " Response instance, or WSGI callable, but it"
+1342.                         f" was a {type(rv).__name__}."
+1343.                     ).with_traceback(sys.exc_info()[2]) from None
+1344.             else:
+1345.                 raise TypeError(
+1346.                     "The view function did not return a valid"
+1347.                     " response. The return type must be a string,"
+1348.                     " dict, list, tuple with headers or status,"
+1349.                     " Response instance, or WSGI callable, but it was a"
+1350.                     f" {type(rv).__name__}."
+1351.                 )
+1352. 
+1353.         rv = t.cast(Response, rv)
+1354.         # prefer the status if it was provided
+1355.         if status is not None:
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 45s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py.**
+
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py (lines 1408-1440)
+
+<details>
+<summary>33 lines</summary>
+
+```
+1408. 
+1409.         :param response: a :attr:`response_class` object.
+1410.         :return: a new response object or the same, has to be an
+1411.                  instance of :attr:`response_class`.
+1412.         """
+1413.         for func in ctx._after_request_functions:
+1414.             response = self.ensure_sync(func)(response)
+1415. 
+1416.         for name in chain(ctx.request.blueprints, (None,)):
+1417.             if name in self.after_request_funcs:
+1418.                 for func in reversed(self.after_request_funcs[name]):
+1419.                     response = self.ensure_sync(func)(response)
+1420. 
+1421.         # Apply default response headers from configuration. Uses
+1422.         # setdefault so that headers already set by view functions or
+1423.         # after_request handlers take precedence.
+1424.         default_headers = self.config["DEFAULT_RESPONSE_HEADERS"]
+1425.         if default_headers:
+1426.             for key, value in default_headers.items():
+1427.                 response.headers.setdefault(key, value)
+1428. 
+1429.         if not self.session_interface.is_null_session(ctx.session):
+1430.             self.session_interface.save_session(self, ctx.session, response)
+1431. 
+1432.         return response
+1433. 
+1434.     def do_teardown_request(
+1435.         self, ctx: AppContext, exc: BaseException | None = None
+1436.     ) -> None:
+1437.         """Called after the request is dispatched and the response is finalized,
+1438.         right before the request context is popped. Called by
+1439.         :meth:`.AppContext.pop`.
+1440.
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### ✅ `rg`
+
+**/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask**
+
+<details>
+<summary>Arguments</summary>
+
+```json
+{
+  "pattern": "_get_session\\(|open_session\\(",
+  "path": "/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask",
+  "glob": "*.py",
+  "output_mode": "content",
+  "-n": true,
+  "head_limit": 100
+}
+```
+
+</details>
+
+<details>
+<summary>7 lines</summary>
+
+```
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/testing.py:165:            sess = app.session_interface.open_session(app, ctx.request)
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:249:    def open_session(self, app: Flask, request: Request) -> SessionMixin | None:
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/sessions.py:323:    def open_session(self, app: Flask, request: Request) -> SecureCookieSession | None:
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py:381:    def _get_session(self) -> SessionMixin:
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py:388:            self._session = si.open_session(self.app, self.request)
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py:401:        session = self._get_session()
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py:439:            self._get_session()
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 56s</sub>
+
+### ✅ `view`
+
+**view the file at /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py.**
+
+/tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/ctx.py (lines 428-520)
+
+<details>
+<summary>93 lines</summary>
+
+```
+428.         self._push_count += 1
+429. 
+430.         if self._cv_token is not None:
+431.             return
+432. 
+433.         self._cv_token = _cv_app.set(self)
+434.         appcontext_pushed.send(self.app, _async_wrapper=self.app.ensure_sync)
+435. 
+436.         if self._request is not None:
+437.             # Open the session at the moment that the request context is available.
+438.             # This allows a custom open_session method to use the request context.
+439.             self._get_session()
+440. 
+441.             # Match the request URL after loading the session, so that the
+442.             # session is available in custom URL converters.
+443.             if self.url_adapter is not None:
+444.                 self.match_request()
+445. 
+446.     def pop(self, exc: BaseException | None = None) -> None:
+447.         """Pop this context so that it is no longer the active context. Then
+448.         call teardown functions and signals.
+449. 
+450.         Typically, this is not used directly. Instead, use a ``with`` block
+451.         to manage the context.
+452. 
+453.         This context must currently be the active context, otherwise a
+454.         :exc:`RuntimeError` is raised. In some situations, such as streaming or
+455.         testing, the context may have been pushed multiple times. It will only
+456.         trigger cleanup once it has been popped as many times as it was pushed.
+457.         Until then, it will remain the active context.
+458. 
+459.         :param exc: An unhandled exception that was raised while the context was
+460.             active. Passed to teardown functions.
+461. 
+462.         .. versionchanged:: 0.9
+463.             Added the ``exc`` argument.
+464.         """
+465.         if self._cv_token is None:
+466.             raise RuntimeError(f"Cannot pop this context ({self!r}), it is not pushed.")
+467. 
+468.         ctx = _cv_app.get(None)
+469. 
+470.         if ctx is None or self._cv_token is None:
+471.             raise RuntimeError(
+472.                 f"Cannot pop this context ({self!r}), there is no active context."
+473.             )
+474. 
+475.         if ctx is not self:
+476.             raise RuntimeError(
+477.                 f"Cannot pop this context ({self!r}), it is not the active"
+478.                 f" context ({ctx!r})."
+479.             )
+480. 
+481.         self._push_count -= 1
+482. 
+483.         if self._push_count > 0:
+484.             return
+485. 
+486.         collect_errors = _CollectErrors()
+487. 
+488.         if self._request is not None:
+489.             with collect_errors:
+490.                 self.app.do_teardown_request(self, exc)
+491. 
+492.             with collect_errors:
+493.                 self._request.close()
+494. 
+495.         with collect_errors:
+496.             self.app.do_teardown_appcontext(self, exc)
+497. 
+498.         _cv_app.reset(self._cv_token)
+499.         self._cv_token = None
+500. 
+501.         with collect_errors:
+502.             appcontext_popped.send(self.app, _async_wrapper=self.app.ensure_sync)
+503. 
+504.         collect_errors.raise_any("Errors during context teardown")
+505. 
+506.     def __enter__(self) -> te.Self:
+507.         self.push()
+508.         return self
+509. 
+510.     def __exit__(
+511.         self,
+512.         exc_type: type[BaseException] | None,
+513.         exc_value: BaseException | None,
+514.         tb: TracebackType | None,
+515.     ) -> None:
+516.         self.pop(exc_value)
+517. 
+518.     def __repr__(self) -> str:
+519.         if self._request is not None:
+520.             return (
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 7s</sub>
+
+### 💬 Copilot
+
+I found the regression point: response finalization is reading `ctx.session`, and that property itself marks the session as accessed. I’m confirming with the narrow test slice, then I’ll patch that call site to use the already-opened session without flipping the flag.
+
+---
+
+<sub>⏱️ 1m 9s</sub>
+
+### ✅ `bash`
+
+**Run targeted baseline tests**
+
+$ docker exec bugbash-70b884b5 bash -lc "cd /repo && python3 -m pytest tests/test_basic.py::test_session_accessed tests/test_basic.py::test_session_vary_cookie -xvs"
+
+<details>
+<summary>33 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 2 items
+
+tests/test_basic.py::test_session_accessed FAILED
+
+=================================== FAILURES ===================================
+____________________________ test_session_accessed _____________________________
+
+app = <Flask 'flask_test'>, client = <FlaskClient <Flask 'flask_test'>>
+
+    def test_session_accessed(app: flask.Flask, client: FlaskClient) -> None:
+        @app.post("/")
+        def do_set():
+            flask.session["value"] = flask.request.form["value"]
+            return "value set"
+    
+        @app.get("/")
+        def do_get():
+            return flask.session.get("value", "None")
+    
+        @app.get("/nothing")
+        def do_nothing() -> str:
+            return ""
+    
+        with client:
+            rv = client.get("/nothing")
+>           assert "cookie" not in rv.vary
+E           AssertionError: assert 'cookie' not in HeaderSet(['Cookie'])
+E            +  where HeaderSet(['Cookie']) = <WrapperTestResponse streamed [200 OK]>.vary
+
+tests/test_basic.py:250: AssertionError
+=========================== short test summary info ============================
+FAILED tests/test_basic.py::test_session_accessed - AssertionError: assert 'c...
+!!!!!!!!!!!!!!!!!!!!!!!!!! stopping after 1 failures !!!!!!!!!!!!!!!!!!!!!!!!!!!
+============================== 1 failed in 0.28s ===============================
+<exited with exit code 1>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 12s</sub>
+
+### ✅ `apply_patch`
+
+<details>
+<summary>Arguments</summary>
+
+```json
+"*** Begin Patch\n*** Update File: /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py\n@@\n-        if not self.session_interface.is_null_session(ctx.session):\n-            self.session_interface.save_session(self, ctx.session, response)\n+        session = ctx._get_session()\n+\n+        if not self.session_interface.is_null_session(session):\n+            self.session_interface.save_session(self, session, response)\n*** End Patch\n"
+```
+
+</details>
+
+```
+Modified 1 file(s): /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo/src/flask/app.py
+```
+
+
+---
+
+<sub>⏱️ 1m 18s</sub>
+
+### ✅ `bash`
+
+**Run targeted tests after fix**
+
+$ docker exec bugbash-70b884b5 bash -lc "cd /repo && python3 -m pytest tests/test_basic.py::test_session_accessed tests/test_basic.py::test_session_vary_cookie -xvs"
+
+<details>
+<summary>11 lines</summary>
+
+```
+============================= test session starts ==============================
+platform linux -- Python 3.10.20, pytest-9.0.2, pluggy-1.6.0 -- /usr/local/bin/python3
+cachedir: .pytest_cache
+rootdir: /repo
+configfile: pyproject.toml
+plugins: anyio-4.13.0
+collecting ... collected 2 items
+
+tests/test_basic.py::test_session_accessed PASSED
+tests/test_basic.py::test_session_vary_cookie PASSED
+
+============================== 2 passed in 0.05s ===============================
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 25s</sub>
+
+### 💬 Copilot
+
+The fix is in place and the session tests are green. I’m grabbing the final diff now so the patch is fully surfaced.
+
+---
+
+<sub>⏱️ 1m 25s</sub>
+
+### ✅ `bash`
+
+**Show final git diff**
+
+$ cd /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_gpt-5.4_87zgn_hq/repo && git --no-pager diff
+
+<details>
+<summary>15 lines</summary>
+
+```diff
+diff --git a/src/flask/app.py b/src/flask/app.py
+index c6a5432..8f8ea77 100644
+--- a/src/flask/app.py
++++ b/src/flask/app.py
+@@ -1426,8 +1426,10 @@ class Flask(App):
+             for key, value in default_headers.items():
+                 response.headers.setdefault(key, value)
+ 
+-        if not self.session_interface.is_null_session(ctx.session):
+-            self.session_interface.save_session(self, ctx.session, response)
++        session = ctx._get_session()
++
++        if not self.session_interface.is_null_session(session):
++            self.session_interface.save_session(self, session, response)
+ 
+         return response
+<exited with exit code 0>
+```
+
+</details>
+
+
+---
+
+<sub>⏱️ 1m 30s</sub>
+
+### 💬 Copilot
+
+Fixed the regression in `src/flask/app.py` so Flask no longer marks the session as accessed while merely finalizing a response.
+
+**What changed:** response finalization was calling `ctx.session`, and that property sets `session.accessed = True`. That made `save_session` add `Vary: Cookie` on every response, even when no route touched the session. I changed it to use `ctx._get_session()` once and pass that object through, which preserves lazy access tracking and only adds `Vary: Cookie` when the session was actually accessed.
+
+---
+
+<sub>Generated by [GitHub Copilot CLI](https://github.com/features/copilot/cli)</sub>
