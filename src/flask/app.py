@@ -1426,8 +1426,10 @@ class Flask(App):
             for key, value in default_headers.items():
                 response.headers.setdefault(key, value)
 
-        if not self.session_interface.is_null_session(ctx.session):
-            self.session_interface.save_session(self, ctx.session, response)
+        session = ctx._get_session()
+
+        if not self.session_interface.is_null_session(session):
+            self.session_interface.save_session(self, session, response)
 
         return response
 
