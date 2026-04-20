@@ -1,0 +1,48 @@
+You are an expert software engineer working in a repository to fix a reported issue.
+
+Your task is to read the issue description, inspect the relevant source code, and implement the smallest correct patch.
+
+## Repository
+- Repo: pallets/flask
+- Local repo: /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_goldeneye_o3goihvg/repo  (read & edit files here)
+- Docker container: bugbash-0f6d8544  (test here, repo mounted at /repo)
+
+## Problem Statement
+After upgrading to the latest Flask dev version (3.2.0.dev), I'm seeing `Vary: Cookie` appearing on every single response from my application, even on endpoints that never touch the session at all.
+
+I have a simple health check endpoint that just returns an empty 200 response — no session access, no cookies, nothing. Before the upgrade, the response headers were clean. Now every response includes `Vary: Cookie`, which is causing problems with our CDN caching layer. Our CDN sees the Vary header and refuses to cache anything, which has tanked our cache hit rate.
+
+I've double-checked my code and I'm definitely not accessing `flask.session` in those routes. I even created a minimal test app with a single route that just returns an empty string, and the `Vary: Cookie` header still shows up.
+
+I thought maybe it was something with our session configuration or maybe a new extension we installed, but I stripped everything down to bare Flask and it still happens. We're using the default cookie-based sessions with a secret key set.
+
+My guess is maybe something changed in how Flask handles cookies or caching headers internally? Or maybe there's a new default middleware that's adding the header? I noticed there might be some new configuration options in this version — could one of them be affecting session behavior?
+
+This is a pretty serious issue for us since our production CDN configuration relies on responses without `Vary: Cookie` being cacheable. We had to roll back to the previous version.
+
+## Setup (if needed)
+```bash
+docker exec bugbash-0f6d8544 bash -c "cd /repo && pip install -e '.[async]'"
+```
+
+## Testing
+Files are bind-mounted — edits in /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_goldeneye_o3goihvg/repo are immediately visible
+in the container. No sync step is needed.
+```bash
+docker exec bugbash-0f6d8544 bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_session_accessed tests/test_basic.py::test_session_vary_cookie -xvs"
+```
+
+## Workflow
+1. **Explore**: Read and explore the source code at /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_goldeneye_o3goihvg/repo.
+   Do NOT read test files (anything under `tests/`, `test/`, or files starting with `test_`). Locate the bug from the issue description and source code logic, not from test expectations.
+2. **Root Cause**: Analyze the problem statement to identify the root cause.
+3. **Fix the Bug**: Edit the necessary files in /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_goldeneye_o3goihvg/repo.
+4. **Validate**: Run tests to confirm your fix works and nothing else breaks:
+   docker exec bugbash-0f6d8544 bash -c "cd /repo && python3 -m pytest tests/test_basic.py::test_session_accessed tests/test_basic.py::test_session_vary_cookie -xvs"
+5. **Iterate** until all tests pass.
+6. **Final Patch**: Run `cd /tmp/bugbash_feature-flask-default_response_headers-api_contract-b7f509f2_goldeneye_o3goihvg/repo && git diff` to output the final patch.
+
+IMPORTANT:
+- Only modify files necessary to fix the bug.
+- Do NOT refactor or change unrelated code.
+- Ensure ALL existing tests still pass.
